@@ -1,0 +1,45 @@
+# ============================
+#        Strio Makefile
+# ============================
+
+# Compiler & Flags
+CC = gcc
+CFLAGS = -Iinclude -Wall -Wextra -std=c11
+
+# Paths
+SRC_DIR = src
+OBJ_DIR = src
+INCLUDE_DIR = include
+
+# Sources & Objects
+SRC = $(wildcard $(SRC_DIR)/*.c)
+OBJ = $(SRC:.c=.o)
+
+# Output binary & library
+LIB = libstrio.a
+TEST = test
+
+# Default target
+all: $(LIB) $(TEST)
+
+# Build static library
+$(LIB): $(OBJ)
+	ar rcs $(LIB) $(OBJ)
+
+# Build test program
+$(TEST): test.c $(LIB)
+	$(CC) test.c -L. -lstrio $(CFLAGS) -o $(TEST)
+
+# Clean (cross-platform)
+clean:
+	@echo Cleaning...
+	# Windows cleanup (CMD)
+	-del /Q $(OBJ_DIR)\*.o 2>nul || true
+	-del /Q $(LIB) 2>nul || true
+	-del /Q $(TEST).exe 2>nul || true
+	# Bash cleanup (Git Bash/MSYS/Linux)
+	rm -f $(OBJ_DIR)/*.o $(LIB) $(TEST) 2>/dev/null || true
+
+rebuild: clean all
+
+.PHONY: all clean rebuild
